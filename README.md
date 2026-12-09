@@ -2,6 +2,13 @@
 
 Reproduction repository for the 10-703 report by Prachi Goyal and Jacob Rast. It contains the experiment code, frozen protocols, checkpoints, and archived outputs used to study RDKit property coverage and KRAS G12D search, including the Petra continuation and the Astra comparisons.
 
+## Submitted deliverables
+
+- [Final report](deliverables/Learning_to_Generate_Diverse_Molecules.pdf)
+- [Poster](deliverables/MOLECULAR_DIVERSITY_ICML_LATEX-5.pdf)
+- [Presentation slides](deliverables/MOLECULAR_DIVERSITY_REPORT.pdf)
+- [Poster video](deliverables/rast_goyal_10703_poster_video.mov)
+
 ## Reproduce the reported results
 
 From the repository root, use Python 3.11 or later.
