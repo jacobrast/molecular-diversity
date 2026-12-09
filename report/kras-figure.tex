@@ -1,0 +1,34 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=.95\linewidth,height=5.7cm,
+  xmin=.5,xmax=32.5,ymin=0,ymax=1.025,
+  xtick={1,8,16,24,32},ytick={0,.2,.4,.6,.8,1},
+  xlabel={Rank within policy shortlist},ylabel={Boltz-2 binder score},
+  tick label style={font=\small},label style={font=\small},
+  ymajorgrids,major grid style={gray!24},
+  axis line style={gray!65},tick style={gray!65},
+  unbounded coords=discard,filter discard warning=false,
+  legend columns=3,legend cell align=left,
+  legend style={at={(.5,1.05)},anchor=south,draw=none,font=\small},
+  every axis plot/.append style={thick,mark size=1.3pt,mark repeat=2},
+]
+\addplot[gray!75,densely dashed,forget plot] coordinates {(.5,.9) (32.5,.9)};
+\node[anchor=south east,font=\small,text=black!65] at (axis cs:32.5,.9) {0.90 cutoff};
+\addplot[gray!85!black,mark=triangle*] table[x=rank,y=pretrained,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Pretrained}
+\addplot[FigurePurple,dashdotted,mark=square*] table[x=rank,y=task,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Task-only}
+\addplot[FigureOlive,dashed,mark=diamond*] table[x=rank,y=direct,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Direct novelty}
+\addplot[FigureBlue,mark=*] table[x=rank,y=staged,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Staged novelty}
+\addplot[FigureTeal,mark=pentagon*] table[x=rank,y=petra,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Petra}
+\addplot[FigureRust,densely dashed,mark=diamond*] table[x=rank,y=low,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Astra Low}
+\addplot[FigureRose,densely dotted,mark=triangle*] table[x=rank,y=high,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Astra High}
+\addplot[black,mark=*,line width=1.15pt] table[x=rank,y=ultra,col sep=comma]{data/kras-ranked-scores.csv};
+\addlegendentry{Astra Ultra}
+\end{axis}
+\end{tikzpicture}

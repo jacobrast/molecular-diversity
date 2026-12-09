@@ -1,0 +1,16 @@
+{
+  "timings": {
+    "generation_seconds": 509.4628042500004,
+    "verifier_seconds": 254.21532656400018,
+    "verifier_batches": 64,
+    "new_verifier_inputs": 375
+  },
+  "reference": {
+    "canonical": "C#Cc1c(F)ccc2cc(O)cc(-c3ncc4c(N5C[C@H]6CC[C@@H](C5)N6)nc(OC[C@@]56CCCN5C[C@H](F)C6)nc4c3F)c12",
+    "connectivity": "C#Cc1c(F)ccc2cc(O)cc(-c3ncc4c(N5CC6CCC(C5)N6)nc(OCC56CCCN5CC(F)C6)nc4c3F)c12",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "score": -11.916,
+    "asp12_min_A": 2.85
+  },
+  "elapsed_seconds": 781.701153512
+}

@@ -1,0 +1,49 @@
+{
+  "status": "complete",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "gpu": "NVIDIA GB10",
+  "torch": "2.9.0+cu128",
+  "seed": "A",
+  "updates": 26,
+  "training_attempts": 3520,
+  "evaluation": {
+    "pretrained": {
+      "development": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 9.666666666666666
+      },
+      "held_out_evaluation": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 8
+      }
+    },
+    "smiles_initial": {
+      "development": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 10.916666666666666
+      },
+      "held_out_evaluation": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 9.083333333333334
+      }
+    },
+    "staged18": {
+      "development": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 18.083333333333332
+      },
+      "held_out_evaluation": {
+        "episodes": 12,
+        "attempts": 240,
+        "mean_distinct_qualifying_molecules_at_20": 11.75
+      }
+    }
+  },
+  "wall_seconds": 22541.571407574003
+}

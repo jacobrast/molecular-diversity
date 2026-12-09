@@ -1,0 +1,26 @@
+% Adapted from the feedback diagram in the project presentation.
+\begingroup
+\definecolor{PetraInk}{HTML}{193439}
+\definecolor{PetraPale}{HTML}{E7F1EB}
+\definecolor{PetraMid}{HTML}{CEDCD6}
+\definecolor{PetraRule}{HTML}{79938F}
+\definecolor{PetraTeal}{HTML}{12665F}
+\begin{tikzpicture}[
+  feedback box/.style={draw=PetraMid,fill=PetraPale,align=center,
+    text width=95mm,minimum height=5.8mm,inner sep=1.4mm,
+    text=PetraInk,font=\small\sffamily},
+  flow/.style={-{Stealth[length=1.6mm]},thick,draw=PetraRule},
+  node distance=1.8mm,
+]
+  \node[feedback box] (proposal) {Propose a molecule};
+  \node[feedback box,below=of proposal] (dock) {Uni-Dock scores the proposal};
+  \node[feedback box,below=of dock,fill=PetraMid] (boltz)
+    {After the rollout, Boltz-2 scores new molecules\\with Uni-Dock scores $\leq -9.0$};
+  \node[feedback box,below=of boltz,fill=PetraTeal,text=white] (reward)
+    {Square the Boltz-2 score for PPO reward\\and give rarer scaffolds a bonus at scores $\geq 0.40$};
+  \draw[flow] (proposal) -- (dock);
+  \draw[flow] (dock) -- (boltz);
+  \draw[flow] (boltz) -- (reward);
+  \draw[flow] (dock.east) -- ++(4mm,0) |- (proposal.east);
+\end{tikzpicture}
+\endgroup

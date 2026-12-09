@@ -1,0 +1,95 @@
+% Adapted from the project poster. Coordinates use a local y-down TikZ scope.
+\begingroup
+\definecolor{Ink}{HTML}{193439}
+\definecolor{Teal}{HTML}{12665F}
+\resizebox{.89\linewidth}{!}{%
+\begin{tikzpicture}[x=1.22in,y=-1in]
+\definecolor{Muted}{HTML}{465D60}
+\definecolor{MutedBar}{HTML}{7D9492}
+\definecolor{Line}{HTML}{CDDAD6}
+\definecolor{Pale}{HTML}{EFF6F2}
+\newcommand{\sizeat}[2]{\fontsize{#1}{#2}\selectfont}
+\definecolor{DockPurple}{HTML}{594582}
+\definecolor{DockPale}{HTML}{F4F0F8}
+\definecolor{DockLine}{HTML}{DED4E9}
+\tikzset{
+  flow label/.style={anchor=west,inner sep=0pt,outer sep=0pt,text=Ink,font=\sffamily\sizeat{22}{25}},
+  flow count/.style={anchor=east,inner sep=0pt,outer sep=0pt,font=\sffamily\bfseries\sizeat{22}{25}},
+  flow arrow/.style={-{Stealth[length=8pt,width=8pt]},color=MutedBar,line width=1.7pt},
+  recipe box/.style={fill=white,draw=Line,line width=1.2pt,rounded corners=7pt},
+  dock recipe box/.style={recipe box,draw=DockLine},
+  recipe title/.style={flow label,font=\sffamily\bfseries\sizeat{19}{23}},
+  recipe detail/.style={flow label,text=Muted,font=\sffamily\sizeat{17}{20}}
+}
+  \def\curriculumCenter{31.03}
+  \def\warmupLeft{27.09}
+  \def\warmupRight{34.97}
+\filldraw[fill=Pale,draw=Line,line width=1.5pt,rounded corners=11pt]
+  (\warmupLeft,8.44) rectangle (\warmupRight,9.57);
+\node[text=Ink,font=\sffamily\bfseries\sizeat{28}{29},inner sep=0pt]
+  at (\curriculumCenter,8.77) {Qwen3-4B-Instruct};
+\node[text=Teal,font=\sffamily\sizeat{21}{24},inner sep=0pt]
+  at (\curriculumCenter,9.22) {\textbf{8-update warm-up} \enspace New valid SMILES};
+
+  \draw[MutedBar,line width=1.7pt] (\curriculumCenter,9.57)--(\curriculumCenter,9.87);
+  \draw[flow arrow] (\curriculumCenter,9.87)-|(28.93,10.20);
+  \draw[flow arrow] (\curriculumCenter,9.87)-|(33.13,10.20);
+
+\filldraw[fill=Pale,draw=Line,line width=1.5pt,rounded corners=11pt]
+  (27.01,10.20) rectangle (30.91,14.64);
+\node[flow label,text=Teal,font=\sffamily\bfseries\sizeat{26}{29}]
+  at (27.21,10.58) {RDKit properties};
+
+\draw[MutedBar,line width=1.2pt] (27.20,10.93)--(27.20,13.32);
+\foreach \row in {11.32,12.23,13.32}
+  \draw[-{Stealth[length=5pt,width=5pt]},MutedBar,line width=1.2pt] (27.20,\row)--(27.37,\row);
+
+\filldraw[recipe box] (27.37,10.96) rectangle (30.72,11.77);
+\node[recipe title] at (27.51,11.21) {Task-only};
+\node[recipe detail] at (27.51,11.53) {All qualifying answers};
+
+\filldraw[recipe box] (27.37,11.87) rectangle (30.72,12.68);
+\node[recipe title] at (27.51,12.12) {Direct novelty};
+\node[recipe detail] at (27.51,12.44) {New qualifying molecules};
+
+\filldraw[recipe box] (27.37,12.78) rectangle (30.72,14.01);
+\node[recipe title,text=Teal] at (27.51,13.03) {Staged novelty};
+\node[recipe detail] at (27.51,13.35) {3 valid novelty \textrightarrow{} 3 proximity};
+\node[recipe detail] at (27.51,13.69) {\textrightarrow{} 12 qualifying novelty};
+
+\foreach \row in {11.21,12.12,13.03}
+  \node[flow count,text=Teal,font=\sffamily\bfseries\sizeat{15}{18}] at (30.58,\row) {18 updates};
+
+\node[flow label,text=Teal,font=\sffamily\bfseries\sizeat{20}{23}]
+  at (27.21,14.32) {26 total per recipe};
+
+\filldraw[fill=DockPale,draw=DockLine,line width=1.5pt,rounded corners=11pt]
+  (31.15,10.20) rectangle (35.05,14.64);
+\node[flow label,text=DockPurple,font=\sffamily\bfseries\sizeat{26}{29}]
+  at (31.35,10.58) {KRAS docking};
+
+\draw[MutedBar,line width=1.2pt] (31.34,10.93)--(31.34,13.32);
+\foreach \row in {11.32,12.23,13.32}
+  \draw[-{Stealth[length=5pt,width=5pt]},MutedBar,line width=1.2pt] (31.34,\row)--(31.51,\row);
+
+\filldraw[dock recipe box] (31.51,10.96) rectangle (34.86,11.77);
+\node[recipe title] at (31.65,11.21) {Task only};
+\node[recipe detail] at (31.65,11.53) {Docking reward};
+
+\filldraw[dock recipe box] (31.51,11.87) rectangle (34.86,12.68);
+\node[recipe title] at (31.65,12.12) {Direct novelty};
+\node[recipe detail] at (31.65,12.44) {Docking reward with novelty};
+
+\filldraw[dock recipe box] (31.51,12.78) rectangle (34.86,14.01);
+\node[recipe title,text=DockPurple] at (31.65,13.03) {Staged novelty};
+\node[recipe detail] at (31.65,13.35) {3 dockability \textrightarrow{} 3 graded};
+\node[recipe detail] at (31.65,13.69) {\textrightarrow{} 12 docking cutoff};
+
+\foreach \row in {11.21,12.12,13.03}
+  \node[flow count,text=DockPurple,font=\sffamily\bfseries\sizeat{15}{18}] at (34.72,\row) {18 updates};
+
+\node[flow label,text=DockPurple,font=\sffamily\bfseries\sizeat{20}{23}]
+  at (31.35,14.32) {Matched PPO updates};
+\end{tikzpicture}%
+}
+\endgroup

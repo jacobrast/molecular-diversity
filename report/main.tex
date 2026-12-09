@@ -1,0 +1,305 @@
+\documentclass{article}
+\usepackage[final]{neurips_2024}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,pgfplots,tabularx,fvextra,placeins}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,citecolor=blue!55!black,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\pgfplotsset{compat=1.17}
+\definecolor{FigureBlue}{HTML}{376498}
+\definecolor{FigureTeal}{HTML}{147B72}
+\definecolor{FigureRust}{HTML}{A44F2B}
+\definecolor{FigurePurple}{HTML}{6955A3}
+\definecolor{FigureOlive}{HTML}{7F6B24}
+\definecolor{FigureRose}{HTML}{9D4F70}
+\makeatletter
+\renewcommand{\@noticestring}{Carnegie Mellon University, 10-703 Project Report, Fall 2026.}
+\makeatother
+\newcommand{\vtc}{\textnormal{VTC@20}}
+\newcommand{\qwen}{Qwen3-4B-Instruct}
+\title{Learning to Generate Diverse Molecules}
+\author{Prachi Goyal \And Jacob Rast}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A language model that repeatedly generates the same valid molecule wastes opportunities to find other useful candidates. We test whether novelty rewards in reinforcement learning improve sequential molecular search. We find that when searching to satisfy a set of two common molecular properties, giving a diversity bonus leads to a larger set of valid candidate molecules. On a challenging ‘‘needle-in-haystack" cancer therapeutic design task, this same diversity bonus also causes our language model to discover more potential candidates. However, the larger set of candidates did not translate into stronger candidates. We hypothesize that this is due to the search budget, and show preliminary evidence that longer search favors models with diversity/exploration training. Finally, we report that by incorporating feedback from a strong but expensive verifier into the training objective in a verifier cascade yields positive results.
+\end{abstract}
+
+\section{Introduction}
+Large language models have shown an incredible ability to perform probabilistic search with strict verification to discover rare solutions.\footnote{Levent Alp{\"o}ge developed a proposed proof of the Riemann Hypothesis and its generalization to Dirichlet $L$-functions with Claude. The formalization was checked in Lean \citep{alpoge2026riemann,sernau2026grh}.} In this work, we study whether the same properties can be utilized to search the space of small molecules for drug design. One challenge is that a language model can earn the same reward on every attempt by proposing a molecule that already meets the design requirements. Each repeat uses a slot in the search budget without adding a candidate to test. We investigate whether rewarding new molecules yields more distinct candidates and helps find rare candidates that pass a stricter screen.
+
+We study two settings. In \textbf{Experiment 1}, the model aims to generate as many distinct molecules as possible that satisfy two RDKit property bounds. In \textbf{Experiment 2}, the model aims to produce at least one rare, high-scoring candidate for KRAS G12D. We use Uni-Dock to screen the proposals and Boltz-2 to score the shortlist.
+
+The first hypothesis is that novelty training increases the number of valid, on-task answers discovered. The second is that broader search under docking feedback increases the probability of finding a candidate above a strict downstream score cutoff. Finally, for KRAS we also test training directly on a gated downstream score with positive results.
+
+\subsection{Background on KRAS G12D cancer mutation}
+KRAS helps relay signals that tell cells when to grow. The G12D mutation can keep those signals active and promote tumor growth \citep{nci2024ras,wang2022mrtx}. This mutation can be found in about 5\% of patients with solid tumors, including about one-third of pancreatic cancer cases and 13\% of colorectal cancer cases in the registry \citep{mekhail2025kras}. For this reason, the KRAS G12D mutation is the target of numerous drugs in various phrases of clinical trials \citep{nci2026rasolute} \citep{gunn2021pdb}.
+
+\section{Related work}
+\citet{song2025outcome} show that reinforcement learning based on final-answer correctness can reduce the variety of answers a language model generates. Their bonuses for less frequent answers helped preserve exploration on competition math problems. \citet{tuyls2025representation} use bonuses based on hidden-state representations to encourage exploration during inference and post-training.
+
+In molecular generation, \citet{blaschke2020memory} track previously generated scaffolds to limit structural repetition during reinforcement learning. \citet{vtc} introduce validated task coverage, which counts distinct outcomes that satisfy a task's requirements within a fixed number of attempts.
+
+\section{Experimental methods}
+\label{sec:methods}
+\subsection{Sequential molecular generation}
+Motivated by the idea of discovery of a large pool of candidates for a more strict downstream search, we study the setting of sequential molecular generation. In this setting, on attempt $t$, the model receives the task and a history of earlier submitted strings and measured feedback. It returns one SMILES string. RDKit parses and sanitizes the result and maps valid molecules to canonical isomeric SMILES \citep{rdkit}. Two strings that map to the same canonical molecule count as one identity. Invalid outputs and repeats consume attempts. We use the same prompt and scoring procedure across the policies compared within an assessment. Section~\ref{sec:settings} lists the property bounds. Appendix~\ref{app:repro} gives the hyperparameters and an example prompt.
+
+We post-train \qwen{} with proximal policy optimization (PPO) and low-rank adapters \citep{ppo,lora}. Both experiments start the trained arms from the same eight-update warm-up, which pays for new valid molecules. Within each experiment, the three arms then receive 18 PPO updates per arm. The pretrained comparison uses the same prompt and evaluation budget without project PPO. Figure~\ref{fig:curricula} shows the reward schedules.
+\begin{figure}[!htbp]
+\centering
+\input{training-curricula-figure}
+\caption{Training curricula for RDKit property search and KRAS docking. Each of the three recipes per experiment uses 18 PPO updates after the shared eight-update warm-up. Numbers in the staged recipe denote updates.}
+\label{fig:curricula}
+\end{figure}
+
+\subsection{Experiment 1 \enspace RDKit property coverage}
+Each task specifies two inclusive intervals for properties such as molecular weight, lipophilicity, or hydrogen-bond acceptor count. A molecule qualifies if it parses and satisfies both bounds. The task-only reward pays for every qualifying response. The direct-novelty reward pays only on the first qualifying occurrence of a canonical identity. In the staged recipe, the first three updates reward new valid molecules. The next three reward new valid molecules with $0.1+0.9e^{-v}$, where $v$ is the summed violation of the two bounds normalized by interval width. The last 12 use strict qualifying novelty. Across the novelty stages, prior valid molecules are tracked even when they were off-spec.
+
+We adapt validated task coverage \citep{vtc} to count distinct qualifying molecules in each 20-attempt episode, including acyclic molecules and distinct analogues. Unlike \citep{vtc} we allow any unique molecule to qualify, rather than relying on Bemis--Murcko scaffolds. Let $c_t$ be the canonical identity of attempt $t$ and $q_t$ indicate whether it qualifies. We compute
+\[
+    \mathrm{VTC@20}=\left|\{c_t: 1\leq t\leq 20,\ q_t=1\}\right|.
+\]
+We report means across 24 episodes per policy and split, with three tasks per split. The historical held-out tasks were excluded from the current training and checkpoint selection. They were used in prior evaluations. The assessment used fixed final checkpoints and fresh sampler seeds. The trained policies have two downstream seeds initialized from one common warm-up adapter.
+
+We compute coverage after each attempt to show how quickly each policy accumulates qualifying molecules. We count first occurrences and repeats among qualifying proposals to explain changes in coverage. Each task mean uses eight episodes, four from each downstream seed group. The estimate for a whole split weights the three tasks equally.
+
+\subsection{Experiment 2 \enspace KRAS G12D needle-in-haystack search}
+Just like in experiment 2, the model receives docking feedback between proposals. The experiment runs 16 searches of 64 proposals per policy. In each search, we sort candidates with Uni-Dock \citep{yu2023unidock} (a cheaper verifier) scores at or below $-9.0$ from strongest to weakest and retain up to two distinct molecular scaffolds. Boltz-2 (a more expensive verifier) \citep{passaro2025boltz} evaluates the nominees using by giving a likelihood of binding. We count a search as a hit when any nominee scores at least 0.90. We keep searches with zero nominees in the denominator. As scores of 0.90 were rare in our study, we also report the 0.50 endpoint as a secondary comparison.
+
+We count proposals at four stages of the nomination pipeline: all candaites that are proposed by the model, distinct candidates that pass the docking cutoff, searches with nominees, and molecules scored by the expensive Boltz-2 verifier. A docking score requires a valid ligand that meets the screen's input constraints and can be prepared. 
+
+For threshold $\tau$, the search-level hit rate is
+\[
+ \widehat h_\tau=\frac{1}{16}\sum_{j=1}^{16}
+    \mathbf{1}\!\left\{\exists\,m\in S_j:\ s(m)\geq \tau\right\},
+\]
+where $S_j$ is the nominated set for search $j$ and $s(m)$ is the Boltz-2 binder score of nominee $m$. The indicator is zero for an empty set. This definition keeps the endpoint sensitive to both getting a candidate through nomination and the score it receives afterward.
+
+The main PPO ablation uses docking rewards. To study training with the more expensive verifier, we separately evaluated \textbf{Petra}, a continuation from a KRAS-trained \qwen{} adapter. During Petra training, Uni-Dock feedback remains visible to the policy. After the rollout, nonrepeated docking passes receive a Boltz-2 score $s$. Their pre-rescaling PPO reward is $s^2$ with a scaffold bonus when $s \geq 0.40$ and the scaffold is defined. For a scaffold observed $n$ times among eligible candidates in the reward batch, the multiplier is $1+0.30/\sqrt{n}$. Ineligible proposals earn zero. The batch rewards are rescaled to match the total of the original scores. This continuation changes multiple factors relative to the pretrained baseline. It does not isolate the effect of the scaffold bonus.
+
+Figure~\ref{fig:petra-feedback} shows how Uni-Dock feedback reaches the model between proposals and how Boltz-2 scores enter the training reward.
+\begin{figure}[!htbp]
+\centering
+\input{petra-feedback-figure}
+\caption{Feedback during Petra training. The return arrow indicates Uni-Dock feedback for the next proposal. Boltz-2 scores enter PPO after the rollout. Repeats and proposals that fail the Uni-Dock cutoff earn zero.}
+\label{fig:petra-feedback}
+\end{figure}
+
+We also evaluate hosted GPT-6.2 Astra reasoning-effort settings without project PPO. These runs use the same proposal allotment per setting. Their results provide context for the difficulty of the screen.
+
+\subsection{RDKit property tasks}
+\label{sec:settings}
+\begin{table}[!htbp]
+\centering
+\caption{The six property tasks. The two intervals are inclusive. TPSA is topological polar surface area.}
+\label{tab:tasks}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Split & First bound & Second bound \\
+\midrule
+Development & Molecular weight 100--300 Da & Crippen logP $-0.5$--3.0 \\
+            & TPSA 20--80 \AA$^2$ & H-bond donors 0--2 \\
+            & H-bond acceptors 1--5 & Rotatable bonds 0--4 \\
+\addlinespace
+Historical held-out & Molecular weight 120--350 Da & TPSA 20--100 \AA$^2$ \\
+                    & Crippen logP 0--3.5 & H-bond acceptors 1--6 \\
+                    & H-bond donors 1--3 & Rotatable bonds 0--6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\subsection{Novelty improved molecular coverage}
+\begin{table}[!htbp]
+\centering
+\caption{Mean RDKit coverage over 24 episodes per split and policy, with 20 attempts per episode.}
+\label{tab:rdkit}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& \multicolumn{2}{c}{Mean \vtc} \\
+\cmidrule(lr){2-3}
+Policy & Development & Historical held-out \\
+\midrule
+Pretrained     & 10.12 & 8.54 \\
+Task-only      & 11.79 & 9.25 \\
+Direct novelty & 15.08 & 11.67 \\
+Staged novelty & \textbf{16.79} & \textbf{13.33} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Staged novelty yielded 13.33 distinct qualifiers on historical held-out tasks, up 4.08 per episode from task-only and 1.67 from direct novelty (Table~\ref{tab:rdkit}). All three trained policies improved on the pretrained mean of 8.54. The warm-up-only checkpoint averaged 7.12 distinct qualifying molecules per held-out episode.
+
+\paragraph{Where the coverage gains came from.}
+In the historical held-out panel, task-only PPO produced 300 qualifying attempts, of which 222 were new within their episodes and 78 were repeats. Staged novelty yielded 336 qualifying attempts, of which 320 were new and 16 were repeats. Of the 98 extra slots that supplied new qualifiers, 62 came from fewer qualifying repeats and 36 from more qualifying attempts. The direct novelty arm cut qualifying repeats from 78 to 43.
+
+\begin{figure}[!htbp]
+\centering
+\input{rdkit-figure}
+\caption{Cumulative distinct qualifying molecules across the 20-attempt budget. Each point averages 24 historical held-out episodes per policy. The final point is the historical held-out mean in Table~\ref{tab:rdkit}.}
+\label{fig:rdkit}
+\end{figure}
+
+Staged novelty's lead over task-only grew from 0.96 additional distinct qualifiers after five proposals to 4.08 after twenty (Figure~\ref{fig:rdkit}). The gap therefore widened over the part of the rollout where repeats can accumulate. Direct novelty gained only 0.25 distinct qualifiers by attempt five, then finished 2.42 ahead of task-only. 
+
+\begin{table}[!htbp]
+\centering
+\caption{Mean distinct qualifying molecules at attempt 20 for each RDKit task. Each entry uses eight episodes. TPSA is topological polar surface area. HBD and HBA count hydrogen-bond donors and acceptors.}
+\label{tab:task-results}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Split & Property pair & Pretrained & Task-only & Direct & Staged \\
+\midrule
+Development & Weight / logP & 5.38 & 7.25 & 11.25 & \textbf{13.63} \\
+            & TPSA / HBD & 10.25 & 13.88 & 15.75 & \textbf{17.38} \\
+            & HBA / rotatable bonds & 14.75 & 14.25 & 18.25 & \textbf{19.38} \\
+\addlinespace
+Historical held-out & Weight / TPSA & 5.38 & 5.00 & 8.25 & \textbf{12.00} \\
+                    & logP / HBA & 6.88 & 7.75 & 9.00 & \textbf{12.25} \\
+                    & HBD / rotatable bonds & 13.38 & 15.00 & \textbf{17.75} & 15.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The aggregate advantage of staging was concentrated in the weight/TPSA and logP/acceptor tasks (Table~\ref{tab:task-results}). Relative to task-only PPO, it added 7.00 and 4.50 molecules on those two tasks and 0.75 on the donor/flexibility task. Direct novelty scored 2.00 molecules higher than staged novelty on donor/flexibility. Compared with the pretrained policy, task-only PPO also lost coverage on weight/TPSA despite its higher aggregate mean. 
+
+\subsection{Docking coverage did not translate to strict Boltz-2 hits}
+\begin{table}[!htbp]
+\centering
+\caption{KRAS G12D outcomes under per-search nomination. Distinct dock hits are unique molecules that passed the Uni-Dock cutoff across the panel. Best Boltz-2 is taken over nominated candidates. Both search-level columns divide by all 16 searches. The pretrained row is also the reference for Petra. Astra Low and the High/Ultra follow-up are separate runs.}
+\label{tab:kras}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Comparison & Policy & Distinct dock hits & Best Boltz-2 & Searches $\geq 0.50$ & Searches $\geq 0.90$ \\
+\midrule
+Docking PPO & Pretrained & 14 & 0.539 & 1/16 & 0/16 \\
+            & Task-only & 51 & 0.533 & 1/16 & 0/16 \\
+            & Direct novelty & 36 & 0.523 & 1/16 & 0/16 \\
+            & Staged novelty & \textbf{84} & 0.475 & 0/16 & 0/16 \\
+\addlinespace
+Boltz-2 PPO & Petra & 166 & 0.635 & 13/16 & 0/16 \\
+\addlinespace
+Hosted      & Astra Low & -- & 0.267 & 0/16 & 0/16 \\
+            & Astra High & -- & 0.815 & 3/16 & 0/16 \\
+            & Astra Ultra & -- & 0.971 & 6/16 & \textbf{1/16} \\
+\bottomrule
+\end{tabular}
+\end{table}
+Staged novelty found 84 distinct docking hits, versus 51 for task-only and 36 for direct novelty (Table~\ref{tab:kras}). Its shortlisted maximum was 0.475. All four policies in the docking ablation recorded 0/16 hits at the 0.90 threshold. Thus the experiment supports the availability of more eligible docking candidates under staged novelty, but supplies no evidence that these additional candidates improved the strict downstream endpoint. We cannot tell how many unnominated molecules would have scored highly under Boltz-2. The relatively small number of searches also limits what can be concluded from zero observed hits.
+
+\begin{table}[!htbp]
+\centering
+\caption{Proposal attrition in the KRAS Qwen runs. Each policy generated 1,024 proposals. The screened column counts unique Boltz-2 nominees across searches. A distinct nonempty scaffold contributes once to the scaffold count.}
+\label{tab:attrition}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+Policy & Docking scores & Hit scaffolds & Searches nominated & Screened \\
+\midrule
+Pretrained & 173 & 12 & 5/16 & 7 \\
+Task-only & 571 & 24 & 13/16 & 21 \\
+Direct novelty & 407 & 24 & 11/16 & 21 \\
+Staged novelty & 484 & 50 & 15/16 & 26 \\
+Petra & 729 & 71 & 16/16 & 29 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Staged novelty generated fewer proposals that could be docked than task-only (484 versus 571), yet yielded more distinct eligible molecules and nonempty scaffolds (Table~\ref{tab:attrition}). Fifteen of its searches produced nominees, compared with 13 for task-only. This additional docking breadth did not raise the stricter endpoint. 
+
+For staged novelty, invalid SMILES remained common (397), but truncations dropped to one. The checks before docking and the nomination limit therefore have different effects on what eventually receives an expensive score.
+
+Petra produced 13/16 hits at 0.50, versus 1/16 for pretrained, and improved the maximum from 0.539 to 0.635. It still recorded 0/16 hits at 0.90. This result provides evidence that a continuation exposed to the downstream verifier can yield better scores at a more permissive operating point. Because Petra started from an already trained adapter and changed reward and continuation together, this comparison alone does not attribute the improvement to Boltz-2 feedback, squaring scores, or the scaffold bonus.
+
+In the hosted follow-up, Astra Ultra recorded one search above 0.90 and a best score of 0.971. Astra High peaked at 0.815 with 0/16 strict hits. The MRTX1133 reference scored 0.957 in that follow-up. 
+
+Figure~\ref{fig:kras} shows the ranked nominees, with shortlist size varying by policy.
+\clearpage
+\begin{figure}[!t]
+\centering
+\input{kras-figure}
+\caption{Ranked Boltz-2 scores under per-search nomination. Each policy's curve ranks its scored nominees across the 16 searches. The dashed line marks the 0.90 cutoff. Hit rates use the 16 searches as the denominator.}
+\label{fig:kras}
+\end{figure}
+\FloatBarrier
+
+\subsection{Instruct and Thinking after 26 curriculum updates}
+In a separate comparison at 26 curriculum updates, Instruct and Thinking yielded historical held-out means of 11.75 and 12.38, respectively. The episode counts differ (12 for Instruct, 24 for Thinking), making this a descriptive comparison. Instruct took 6 h 16 min for its 26-update run, and Thinking took 51 h 07 min for the full 65-update run across branches. Both times include evaluation and cover different amounts of training.
+
+We hypothesize that thinking models with a high reasoning budget explore more of the molecular space and are a promising area of follow-up investigation, but were too expensive to include in this study.
+
+\section{Discussion and limitations}
+The two experiments measure different kinds of success. RDKit provides a deterministic acceptance test that is aligned with the coverage objective. The KRAS screen uses one verifier to supply affordable feedback and another to score only the shortlist. Increasing the first verifier's coverage improved the number of available candidates but did not improve the observed strict hit rate. A direct test of that discrepancy would evaluate more of each policy's docking-eligible set with the same Boltz-2 budget per policy. That would separate a failure to propose better candidates from a failure to nominate them.
+
+The main experimental limits are the small historical property panel, one KRAS receptor structure, a limited nomination budget, and the nonmatched nature of some follow-up comparisons. Counts of distinct canonical identities can include close analogues. The KRAS endpoints depend on docking, shortlist selection, and computational binder scoring. Proposed candidates still require real-world laboratory tests of binding and selectivity and assessments of off-target effects, pharmacokinetics, toxicity, and synthesizability. Our results provide no laboratory evidence of activity.
+
+\paragraph{Interpreting rare outcomes.}
+A larger panel is necessary to tell a small genuine hit rate from one that is effectively zero at this budget. For illustration, if 16 searches were independent with a common hit probability $p$, the chance of seeing zero hits would be $(1-p)^{16}$. Even a 5\% hit rate would yield no hits about 44\% of the time. The hypotheses in this report concern fixed panels, where the shared receptor, model, and sampling setup can induce dependencies. The calculation illustrates the difficulty of measuring a rare endpoint and does not treat these trials as an independent estimate across receptors or models.
+
+\paragraph{Tests that would identify the source of improvements.}
+An extension of the RDKit ablation could keep the last 12 strict-novelty updates fixed and vary the first six updates separately across validity, proximity, and strict-novelty training. That would identify which parts of the staging contribute to later gains. For KRAS, an equal downstream evaluation budget could be split between candidates favored by docking and a sampled set of other docking passes. Recording the screening yield by nomination rank and scaffold would help distinguish broader proposal coverage from better selection. A separate matched Petra continuation would then vary the scaffold term while holding its starting checkpoint and verifier budget fixed. These comparisons would test whether coverage and rare-hit search can be improved with the same intervention.
+
+\section{Conclusion}
+Staged novelty improved canonical-molecule coverage across the historical RDKit panel by reducing repeats and generating more qualifying proposals. On the KRAS benchmark, it expanded the set of docking passes and scaffolds but yielded no strict Boltz-2 hits. A separate continuation that incorporated Boltz-2 improved the more permissive endpoint. The two experiments show why molecular post-training should be evaluated at both the stage that supplies reward and the stage that determines whether a candidate advances.
+
+\clearpage
+\bibliographystyle{plainnat}
+\setlength{\bibsep}{3pt}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Reproducibility details}
+\label{app:repro}
+
+\subsection{Hyperparameters}
+\begin{table}[!htbp]
+\centering
+\caption{Hyperparameters for RDKit training and evaluation and the matched Qwen KRAS inference runs.}
+\label{tab:hyperparameters}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Value \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Shared model and evaluation sampling}} \\
+Base model & \texttt{Qwen/Qwen3-4B-Instruct-2507} \\
+Base revision & Same for RDKit and matched Qwen KRAS. Hash in \texttt{rdkit-assessment-protocol.json}. \\
+Sampling & Temperature 1.0, top-$p$ 1.0, top-$k$ filtering disabled \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{RDKit PPO training}} \\
+Warm-up sampling & 4 rollouts per update, 20 attempts per rollout \\
+Post-warm-up sampling & 8 rollouts per update, 20 attempts per rollout \\
+PPO epochs and microbatch size & 2 epochs, microbatch size 2 \\
+Learning rate and PPO clip & $10^{-4}$ and 0.2 \\
+LoRA rank and scaling & Rank 8, $\alpha=16$ \\
+Training seeds & 8091100 and 8091300 \\
+Total training attempts & 3,520 per downstream branch, including warm-up \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{RDKit evaluation}} \\
+Completion cap & 64 generated tokens per attempt \\
+Assessment base seed & 80970000 \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Matched Qwen KRAS inference}} \\
+Search budget per policy & 16 rollouts, 64 proposals per rollout \\
+Completion cap & 96 generated tokens per attempt \\
+Base generation seed & 23112026 \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Reproducibility files}} \\
+Frozen RDKit task specifications & \texttt{tasks\_train.yaml} and \texttt{tasks\_eval.yaml} \\
+KRAS scores and checkpoint provenance & \texttt{kras-ranked-scores.csv} and \texttt{kras-ranked-scores.json} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsection{Example input}
+The compact prompt below is from attempt 2 of a historical held-out logP and acceptor episode. It shows the two property bounds and the measured feedback from the preceding attempt.
+\VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},frame=single]{data/rdkit-model-prompt.txt}
+
+\end{document}

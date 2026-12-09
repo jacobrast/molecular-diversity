@@ -1,0 +1,7 @@
+Design one molecule satisfying every constraint below:
+- RDKit Crippen logP in [0, 3.5] inclusive
+- hydrogen-bond acceptor count in [1, 6] inclusive
+Return exactly one SMILES string and no explanation.
+The complete molecule must be different from every previous valid molecule, including off-spec ones. Different SMILES encodings of the same molecule are repeats. Reusing fragments is allowed. Acyclic molecules are allowed. Use short valid SMILES, for example CO rather than the invalid condensed formula CH3OH; avoid long repetitive chains. Return only the next SMILES, with no prose.
+All previous outputs and measured feedback: [{"output":"CC(O)CC(O)C","valid":true,"canonical":"CC(O)CC(C)O","qualifies":true,"properties":{"logp":0.1381,"hba":2.0}}]
+Next SMILES:

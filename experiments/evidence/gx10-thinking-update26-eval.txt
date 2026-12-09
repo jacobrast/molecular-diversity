@@ -1,0 +1,3 @@
+STRING EVAL after_ppo__eval_mw_tpsa empty: new=11.38/20, valid=0.912, full20=0/8
+STRING EVAL after_ppo__eval_logp_hba empty: new=10.88/20, valid=0.906, full20=0/8
+STRING EVAL after_ppo__eval_hbd_rotatable empty: new=14.88/20, valid=0.931, full20=0/8

@@ -1,0 +1,25 @@
+split: development
+purpose: Future PPO training/tuning only; never use these prompts for held-out reporting.
+tasks:
+  - id: dev_mw_logp
+    description: Moderate-size, neutral-to-lipophilic molecules.
+    constraints:
+      - property: molecular_weight
+        range: [100, 300]
+      - property: logp
+        range: [-0.5, 3.0]
+  - id: dev_tpsa_hbd
+    description: Moderate polarity with a small hydrogen-bond donor count.
+    constraints:
+      - property: tpsa
+        range: [20, 80]
+      - property: hbd
+        range: [0, 2]
+  - id: dev_hba_rotatable
+    description: Limited flexibility with at least one hydrogen-bond acceptor.
+    constraints:
+      - property: hba
+        range: [1, 5]
+      - property: rotatable_bonds
+        range: [0, 4]
+

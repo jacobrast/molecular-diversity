@@ -1,0 +1,25 @@
+split: held_out_evaluation
+purpose: Frozen pilot evaluation prompts; do not train, tune, or select checkpoints on these prompts.
+tasks:
+  - id: eval_mw_tpsa
+    description: Moderate molecular size and polar surface area.
+    constraints:
+      - property: molecular_weight
+        range: [120, 350]
+      - property: tpsa
+        range: [20, 100]
+  - id: eval_logp_hba
+    description: Moderate lipophilicity with hydrogen-bond acceptors.
+    constraints:
+      - property: logp
+        range: [0, 3.5]
+      - property: hba
+        range: [1, 6]
+  - id: eval_hbd_rotatable
+    description: At least one donor with limited conformational flexibility.
+    constraints:
+      - property: hbd
+        range: [1, 3]
+      - property: rotatable_bonds
+        range: [0, 6]
+

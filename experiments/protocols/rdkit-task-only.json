@@ -1,0 +1,388 @@
+{
+  "run_name": "compact-task-only-20261118-v1",
+  "created_at_utc": "2026-11-18T08:45:04.008112+00:00",
+  "deadline_utc": "2026-11-18T13:08:15.610029+00:00",
+  "report_due_utc": "2026-11-18T14:00:00+00:00",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "initialization_seed": 8041100,
+  "expected_initial_hash": "6fb6c1dd7bd43823a5ffe4af4fbde96e38f17497268963afe27a63fdc048110e",
+  "training_seeds": {
+    "A": 8081100,
+    "B": 8081300
+  },
+  "evaluation_seed": 80870000,
+  "settings": {
+    "episodes_per_update": 8,
+    "attempts_per_episode": 20,
+    "epochs": 2,
+    "microbatch": 2,
+    "learning_rate": 0.0001,
+    "rank": 8,
+    "alpha": 16,
+    "clip": 0.2,
+    "grad_clip": 1.0,
+    "entropy_coefficient": 0.0,
+    "reference_kl_coefficient": 0.0,
+    "weight_decay": 0.0,
+    "max_new_tokens": 64,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "FP16",
+    "gradient_scaler_initial_scale": 1024.0,
+    "fp16_reduced_precision_reduction": false
+  },
+  "tasks": [
+    {
+      "id": "dev_mw_logp",
+      "split": "development",
+      "description": "Moderate-size, neutral-to-lipophilic molecules.",
+      "constraints": [
+        {
+          "property": "molecular_weight",
+          "minimum": 100.0,
+          "maximum": 300.0
+        },
+        {
+          "property": "logp",
+          "minimum": -0.5,
+          "maximum": 3.0
+        }
+      ]
+    },
+    {
+      "id": "dev_tpsa_hbd",
+      "split": "development",
+      "description": "Moderate polarity with a small hydrogen-bond donor count.",
+      "constraints": [
+        {
+          "property": "tpsa",
+          "minimum": 20.0,
+          "maximum": 80.0
+        },
+        {
+          "property": "hbd",
+          "minimum": 0.0,
+          "maximum": 2.0
+        }
+      ]
+    },
+    {
+      "id": "dev_hba_rotatable",
+      "split": "development",
+      "description": "Limited flexibility with at least one hydrogen-bond acceptor.",
+      "constraints": [
+        {
+          "property": "hba",
+          "minimum": 1.0,
+          "maximum": 5.0
+        },
+        {
+          "property": "rotatable_bonds",
+          "minimum": 0.0,
+          "maximum": 4.0
+        }
+      ]
+    },
+    {
+      "id": "eval_mw_tpsa",
+      "split": "held_out_evaluation",
+      "description": "Moderate molecular size and polar surface area.",
+      "constraints": [
+        {
+          "property": "molecular_weight",
+          "minimum": 120.0,
+          "maximum": 350.0
+        },
+        {
+          "property": "tpsa",
+          "minimum": 20.0,
+          "maximum": 100.0
+        }
+      ]
+    },
+    {
+      "id": "eval_logp_hba",
+      "split": "held_out_evaluation",
+      "description": "Moderate lipophilicity with hydrogen-bond acceptors.",
+      "constraints": [
+        {
+          "property": "logp",
+          "minimum": 0.0,
+          "maximum": 3.5
+        },
+        {
+          "property": "hba",
+          "minimum": 1.0,
+          "maximum": 6.0
+        }
+      ]
+    },
+    {
+      "id": "eval_hbd_rotatable",
+      "split": "held_out_evaluation",
+      "description": "At least one donor with limited conformational flexibility.",
+      "constraints": [
+        {
+          "property": "hbd",
+          "minimum": 1.0,
+          "maximum": 3.0
+        },
+        {
+          "property": "rotatable_bonds",
+          "minimum": 0.0,
+          "maximum": 6.0
+        }
+      ]
+    }
+  ],
+  "prompt_variant": "compact",
+  "baseline_evaluations": [
+    {
+      "name": "pretrained__dev_mw_logp",
+      "stage": "qual_dev_mw_logp"
+    },
+    {
+      "name": "pretrained__dev_tpsa_hbd",
+      "stage": "qual_dev_tpsa_hbd"
+    },
+    {
+      "name": "pretrained__dev_hba_rotatable",
+      "stage": "qual_dev_hba_rotatable"
+    },
+    {
+      "name": "pretrained__eval_mw_tpsa",
+      "stage": "qual_eval_mw_tpsa"
+    },
+    {
+      "name": "pretrained__eval_logp_hba",
+      "stage": "qual_eval_logp_hba"
+    },
+    {
+      "name": "pretrained__eval_hbd_rotatable",
+      "stage": "qual_eval_hbd_rotatable"
+    }
+  ],
+  "phases": [
+    {
+      "name": "task_only",
+      "stage": "qualified",
+      "reset": true,
+      "adapter_path": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+      "adapter_file_sha256": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+      "training_stages": [
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable",
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable",
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable",
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable",
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable",
+        "task_dev_mw_logp",
+        "task_dev_tpsa_hbd",
+        "task_dev_hba_rotatable"
+      ],
+      "updates": 18,
+      "checkpoints": [
+        3,
+        6,
+        12,
+        18
+      ],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "smiles_initial__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "smiles_initial__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "smiles_initial__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "smiles_initial__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "smiles_initial__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "smiles_initial__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ],
+        "3": [
+          {
+            "name": "task_only3__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "task_only3__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "task_only3__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          }
+        ],
+        "6": [
+          {
+            "name": "task_only6__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "task_only6__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "task_only6__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          }
+        ],
+        "12": [
+          {
+            "name": "task_only12__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "task_only12__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "task_only12__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          }
+        ],
+        "18": [
+          {
+            "name": "task_only18__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "task_only18__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "task_only18__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "task_only18__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "task_only18__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "task_only18__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      }
+    }
+  ],
+  "source_smiles": {
+    "remote_directory": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+    "sha256": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+    "adapter_fingerprint": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4",
+    "prior_training_updates": 8,
+    "prior_training_attempts": 640,
+    "selection": "Best development SMILES endpoint from the completed literal-string pilot; one shared upstream seed."
+  },
+  "prompt_selection": {
+    "path": "results/task_prompt_diagnostic_20261118_v1/selection.json",
+    "sha256": "b972c8c9f4036ad9916d397ee23578415f079903405fd2081eae3b118bae7483",
+    "diagnostic_protocol_sha256": "025cbe615a5623ddf65ddcac3ebb05fafee98a1fca11e00979902405eaab55b0",
+    "rule": "Rank variants by macro mean new qualifying canonical molecules across the three dev tasks and both fixed adapters; break ties by validity then variant name. Never use held-out outcomes.",
+    "development_ranking": [
+      {
+        "variant": "compact",
+        "mean_qualifying_molecules": 11.458333333333332,
+        "validity": 0.9645833333333333
+      },
+      {
+        "variant": "train_wording",
+        "mean_qualifying_molecules": 7.416666666666666,
+        "validity": 0.8791666666666667
+      },
+      {
+        "variant": "smiles_first",
+        "mean_qualifying_molecules": 6.041666666666667,
+        "validity": 0.9666666666666666
+      },
+      {
+        "variant": "smiles_grounded",
+        "mean_qualifying_molecules": 5.625,
+        "validity": 0.9604166666666667
+      },
+      {
+        "variant": "eval_wording",
+        "mean_qualifying_molecules": 4.708333333333333,
+        "validity": 0.9291666666666667
+      }
+    ]
+  },
+  "prompt": "Original physicochemical constraints and complete scored raw history, identical across reward stages and training/evaluation. Prompt selected only on development diagnostic.",
+  "reward": "Task-only: +1 EVERY qualifying molecule, including repeats;0 otherwise. No novelty bonus. Original constraints, prompt and all other settings match the existing direct18 arm.",
+  "evaluation": "Every checkpoint uses exactly20 attempts in four fixed-seed episodes per task. Dev at3/6/12/18; historical heldout at pretrained/source/final18 only. Invalid/missing/repeat/off-spec attempts consume budget. Original hard bounds and unrounded descriptors always define qualification.",
+  "comparisons": "Compare task_only3/6/12/18 with direct3/6/12/18 in task-aware-curriculum-20261118-v1. Same sourceSMILES8,18updates,8episodes/update,160attempts/update,training seeds,assessment seeds,prompt,optimizer and parser. Only training reward differs. GPU model/sampling may differ across provider allocations; report metadata and both seeds.",
+  "attempt_budget": {
+    "training_per_arm_per_seed": 2880,
+    "training_all_arms_and_seeds": 5760,
+    "evaluation_per_seed": 2160,
+    "evaluation_all_seeds": 4320,
+    "saved_adapter_checkpoints_all_seeds": 8,
+    "shared_upstream_training_attempts": 640
+  },
+  "compute": {
+    "max_this_thread_a10_workers": 2,
+    "hard_timeout_seconds": 10800
+  },
+  "limitations": [
+    "Two downstream seeds share one previously selected upstream SMILES adapter.",
+    "Prompt is selected on a separate fixed development diagnostic; dev scores are not untouched test results.",
+    "Historical heldout tasks have appeared in prior studies; no heldout checkpoint selection in this experiment.",
+    "Molecular identity includes acyclic, stereo, isotope and charge distinctions; no salt/tautomer normalization or therapeutic claim.",
+    "A10 and A10G sampler traces need not be bitwise-identical despite configured common seeds.",
+    "Soft shaping is training reward only, not evidence of original constraint satisfaction."
+  ],
+  "source_sha256": {
+    "src/molrl/modal_resource_guard.py": "25ea52d5de4acce8a464798957be734be0d452f43a0003db25f0e885cdbb615b",
+    "src/molrl/task_aware_analysis.py": "96a51fb7c7ffcbc9bf6f5928db9542f9dcda8aba60f8401802c2567037bf4feb",
+    "src/molrl/task_aware_curriculum.py": "d2be9d36044efaa263567d4d22e57c752902897cec7eda344a6b389dbc8cc511",
+    "src/molrl/prompt_diagnostic.py": "41687c680096d414b3c159311ae6a893f6563898580d1a1e3faf2c5dc721beb5",
+    "src/molrl/canonical_curriculum.py": "5d35222e7d29de7cf3783c097a029ead96098969c99732e0bcf4462e16dec32e",
+    "src/molrl/canonical_curriculum_analysis.py": "fd5686597406730ca766d3ef56ebb55340825a2bc305085cc9f86654d0263d30",
+    "src/molrl/string_curriculum_train.py": "01ba9f27613c540fc34175915cc93e3e6768b5845fdb0dafa91c8131b35137fb",
+    "src/molrl/string_curriculum.py": "1f6173178a00873efe6f5881141324e26459e646f7b1b2fa6be874786121cfb3",
+    "src/molrl/chem.py": "d27cc9a5849f600f44a6e3f51174624f226e662581c6e803563df4698931ae6f",
+    "src/molrl/tasks.py": "fad9ad2e04b95a294d4bcfdeed3b6853b549c8335128079c4dcb3aaa50fffaa5",
+    "modal_task_aware_curriculum.py": "0a490bbc8b25f14ee54764347872246b5f186a5b2202d0936b156eb87a825550",
+    "modal_compact_task_only.py": "921d743e5a01de3ed680dd474fb10af00eac1e71c0735427fbc2931d0244b78b",
+    "analyze_compact_task_only.py": "dec0d704fc462dcd49f8a85c90cf56ac995922c11604b9df36baaa604a8cba4a"
+  },
+  "task_files_sha256": {
+    "configs/tasks_train.yaml": "eac6ae53f185476bdd44c179e166d61119e9479f92e14646c57f238c1198b141",
+    "configs/tasks_eval.yaml": "8a52661034ec28d84e1127357aad3d09b530b74a3e3715edca910d2a2fe85ca0"
+  },
+  "matched_reference": {
+    "protocol_path": "results/task_aware_curriculum_20261118_v1/protocol.json",
+    "protocol_sha256": "92188f6174a5075e4dd4687b49957b8c96f2fb140aadaa506d964f88b325a00d",
+    "policy": "direct18"
+  }
+}

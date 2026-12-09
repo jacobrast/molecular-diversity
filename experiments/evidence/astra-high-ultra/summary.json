@@ -1,0 +1,111 @@
+{
+  "status": "complete",
+  "requests": {
+    "high": 1024,
+    "ultra": 1024
+  },
+  "transport_errors": {
+    "high": 0,
+    "ultra": 0
+  },
+  "new_arms": {
+    "high": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 1010,
+      "rollouts_with_fast_hit": 14,
+      "distinct_fast_hit_molecules": 537,
+      "distinct_fast_hit_scaffolds": 295,
+      "nominated_rollouts": 14,
+      "distinct_screened": 28,
+      "boltz_hit_rollouts": 3,
+      "distinct_boltz_hits": 5,
+      "best_binder": 0.8146643042564392,
+      "median_binder": 0.2249910682439804,
+      "invalid_and_unscored": {
+        "ligand prep: ETKDG embedding failed": 11,
+        "invalid SMILES": 3
+      }
+    },
+    "ultra": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 1021,
+      "rollouts_with_fast_hit": 16,
+      "distinct_fast_hit_molecules": 733,
+      "distinct_fast_hit_scaffolds": 475,
+      "nominated_rollouts": 16,
+      "distinct_screened": 32,
+      "boltz_hit_rollouts": 6,
+      "distinct_boltz_hits": 9,
+      "best_binder": 0.9712264537811279,
+      "median_binder": 0.2717380076646805,
+      "invalid_and_unscored": {
+        "ligand prep: ETKDG embedding failed": 1,
+        "outside size or flexibility limits": 2
+      }
+    }
+  },
+  "archived_arms": {
+    "qwen": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 462,
+      "rollouts_with_fast_hit": 15,
+      "distinct_fast_hit_molecules": 101,
+      "distinct_fast_hit_scaffolds": 52,
+      "nominated_rollouts": 15,
+      "distinct_screened": 29,
+      "boltz_hit_rollouts": 0,
+      "distinct_boltz_hits": 0,
+      "best_binder": 0.4873536229133606,
+      "median_binder": 0.2547231614589691,
+      "invalid_and_unscored": {
+        "invalid SMILES": 449,
+        "outside size or flexibility limits": 76,
+        "truncated generation": 32,
+        "ligand prep: ETKDG embedding failed": 5
+      }
+    },
+    "astra": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 990,
+      "rollouts_with_fast_hit": 16,
+      "distinct_fast_hit_molecules": 658,
+      "distinct_fast_hit_scaffolds": 264,
+      "nominated_rollouts": 16,
+      "distinct_screened": 32,
+      "boltz_hit_rollouts": 0,
+      "distinct_boltz_hits": 0,
+      "best_binder": 0.2673093378543854,
+      "median_binder": 0.12192672491073608,
+      "invalid_and_unscored": {
+        "invalid SMILES": 22,
+        "ligand prep: ETKDG embedding failed": 6,
+        "outside size or flexibility limits": 6
+      }
+    }
+  },
+  "controls": {
+    "mrtx1133": 0.957303524017334,
+    "chembl5418176": 0.888948917388916,
+    "chembl5418527": 0.20974914729595184,
+    "chembl5424715": 0.3218364417552948,
+    "chembl5430198": 0.803642988204956,
+    "chembl5431156": 0.18902821838855743
+  },
+  "recovery": {
+    "original_app": "ap-LfD5VoDPOHnGQVZhmy0scF",
+    "batches": {
+      "7": {
+        "app_id": "ap-Pr2ctzFMWAU6EnuObunD3o",
+        "call_id": "fc-01M82Y9HD4JCAD6FVFFVKG23WM"
+      },
+      "8": {
+        "app_id": "ap-LfD5VoDPOHnGQVZhmy0scF",
+        "call_id": "fc-01M82XSAHTKY0CEKYGW4NJ0JJA"
+      }
+    }
+  }
+}

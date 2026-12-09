@@ -1,0 +1,299 @@
+{
+  "scorer": {
+    "name": "Boltz-2",
+    "package": "2.2.1",
+    "args": [
+      "--model",
+      "boltz2",
+      "--accelerator",
+      "gpu",
+      "--devices",
+      "1",
+      "--seed",
+      "703",
+      "--recycling_steps",
+      "10",
+      "--diffusion_samples",
+      "5",
+      "--diffusion_samples_affinity",
+      "5",
+      "--max_parallel_samples",
+      "5",
+      "--no_kernels",
+      "--num_workers",
+      "0",
+      "--preprocessing-threads",
+      "2"
+    ],
+    "primary_field": "affinity_probability_binary",
+    "secondary_field": "affinity_pred_value"
+  },
+  "batches": [
+    {
+      "mrtx1133": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "C#Cc1c(F)ccc2cc(O)cc(-c3ncc4c(N5C[C@H]6CC[C@@H](C5)N6)nc(OC[C@@]56CCCN5C[C@H](F)C6)nc4c3F)c12"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      },
+      "chembl5418176": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "Nc1cc2ccccc2c(-c2c(Cl)cc3c(N4CC5CCC(C4)N5)nc(OC[C@@]45CCCN4C[C@H](F)C5)nc3c2F)n1"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      },
+      "chembl5418527": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "Cc1cc(N)nc(-c2c(Cl)cc3c(N4CC5CCC(C4)N5)nc(OC[C@@H]4CCCN4C)nc3c2F)c1C(F)(F)F"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      },
+      "chembl5424715": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "Cc1cc(N)nc(-c2c(Cl)cc3c(N4CCNC[C@@H]4C)nc(OC[C@@H]4CCCN4C)nc3c2F)c1C(F)(F)F"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      },
+      "chembl5430198": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "CN1CCC[C@H]1COc1nc(N2CC3CCC(C2)N3)c2cc(Cl)c(-c3ccc(F)c4sc(N)c(C#N)c34)c(F)c2n1"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      },
+      "chembl5431156": {
+        "version": 1,
+        "sequences": [
+          {
+            "protein": {
+              "id": "A",
+              "sequence": "GMTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+              "msa": "empty"
+            }
+          },
+          {
+            "ligand": {
+              "id": "B",
+              "smiles": "N#Cc1c(N)sc2c(F)ccc(-c3c(Cl)cc4c(N5CC6CCC(C5)N6)ncnc4c3F)c12"
+            }
+          },
+          {
+            "ligand": {
+              "id": "C",
+              "ccd": "GDP"
+            }
+          },
+          {
+            "ligand": {
+              "id": "D",
+              "ccd": "MG"
+            }
+          }
+        ],
+        "templates": [
+          {
+            "cif": "7RPZ_template_protein_only.cif",
+            "chain_id": "A",
+            "template_id": "A"
+          }
+        ],
+        "properties": [
+          {
+            "affinity": {
+              "binder": "B"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

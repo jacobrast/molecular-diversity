@@ -1,0 +1,165 @@
+{
+  "run_id": "kras-unidock-a100-recovery-v1",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "prompt": "You are proposing small molecules for a computational docking benchmark on the human KRAS G12D switch-II pocket (PDB 7RPZ). Propose one valid, connected, neutral organic molecule, 250\u2013600 Da with at most 10 rotatable bonds. The goal is a lower Vina docking score and chemically distinct ways to fit the pocket. Use feedback to improve your proposals. Do not repeat earlier molecules or submit the reference MRTX1133. Return exactly one complete isomeric SMILES line, without explanation.\nEarlier proposals within this rollout (SMILES | feedback, lower score is better):\n",
+  "format_adapter": {
+    "remote_directory": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+    "sha256": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+    "adapter_fingerprint": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4",
+    "prior_training_updates": 8,
+    "prior_training_attempts": 640,
+    "selection": "Best development SMILES endpoint from the completed literal-string pilot; one shared upstream seed."
+  },
+  "rdkit_adapters": {
+    "A": {
+      "path": "/ppo-checkpoints/qwen4b_needle_diversity_20261120_v1/diversity/seed-A/adapter",
+      "sha256": "83ea29e1415810119dcbb16a1b9d1360ffee6d1c66ef9e76527de3830938c234",
+      "fingerprint": "572d792e174fab43ea5a4d476a6159d819b9f87bec5dfe135c4f0be278871903"
+    },
+    "B": {
+      "path": "/ppo-checkpoints/qwen4b_needle_diversity_20261120_v1/diversity/seed-B/adapter",
+      "sha256": "e306833d22ab27091adfb53e510bbba3a2c5c92a97eef57704a14a0730ea10c3",
+      "fingerprint": "a643df9c3a6bc7d018a22c4d35429826692c9d837d6897b326810f5e058a01b5"
+    }
+  },
+  "ppo_settings": {
+    "episodes_per_update": 8,
+    "attempts_per_episode": 20,
+    "epochs": 2,
+    "microbatch": 2,
+    "learning_rate": 0.0001,
+    "rank": 8,
+    "alpha": 16,
+    "clip": 0.2,
+    "grad_clip": 1.0,
+    "entropy_coefficient": 0.0,
+    "reference_kl_coefficient": 0.0,
+    "weight_decay": 0.0,
+    "max_new_tokens": 64,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "FP16",
+    "gradient_scaler_initial_scale": 1024.0,
+    "fp16_reduced_precision_reduction": false,
+    "rollout_progress_interval": 5,
+    "replay_logit_chunk_size": 32
+  },
+  "ppo_seed": {
+    "A": 8081100,
+    "B": 8081300
+  },
+  "initialization_seed": 8041100,
+  "ppo_schedule": [
+    "validity",
+    "validity",
+    "validity",
+    "shaping",
+    "shaping",
+    "shaping",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification",
+    "qualification"
+  ],
+  "branch_settings": {
+    "updates": 8,
+    "training_episodes_per_update": 8,
+    "evaluation_episodes_per_task": 8,
+    "queries": 16,
+    "completion_cap": 96,
+    "horizon": 4,
+    "generation_batch": 16,
+    "gradient_microbatch": 4,
+    "learning_rate": 5e-05,
+    "diversity_weight": 0.25,
+    "diversity_proximity": 0.3,
+    "family_similarity": 0.55
+  },
+  "branch_seed": {
+    "A": 102618000,
+    "B": 102718000
+  },
+  "calibration_seed": 22191406,
+  "calibration_rule": {
+    "cutoffs": [
+      -9.0,
+      -8.5,
+      -8.0,
+      -7.5
+    ],
+    "minimum_hit_rollouts": 4,
+    "minimum_hit_scaffolds": 4,
+    "episodes": 8,
+    "queries": 20
+  },
+  "evaluation_seeds": {
+    "A": 22914006,
+    "B": 22924006
+  },
+  "evaluation_episodes": 16,
+  "evaluation_queries": 64,
+  "evaluation_prefixes": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "evaluation_cutoffs": [
+    -8.5,
+    -9.0,
+    -10.0,
+    -11.0
+  ],
+  "training_seed_workers": [
+    "A",
+    "B"
+  ],
+  "worker_timeout_seconds": 2100,
+  "source_sha256": {
+    "modal_kras_full_curriculum.py": "c8e780f5b573d186279cbcbab631edbaa9df5f3ac58d36e8c6812750913e35c8",
+    "modal_kras_curriculum.py": "2720702d79519dc74b48612818fa03208ca2cb8b5be5f9d9a34df0a8b428fb04",
+    "run_kras_docking_followup.py": "412602ff70d3d731c5aca30480ef7f9b9615db21d608076f9dce435948b6e5f6",
+    "src/molrl/kras_curriculum.py": "972ddea2f02d6122ed6ffce6847cc10c306218562f3de66260bb86ea30732a2e",
+    "src/molrl/needle_diversity.py": "8dd7cedf51058e7db9e6fd278e39fce462f879a4b487a90fcbeef620eb88b305",
+    "src/molrl/string_curriculum.py": "1f6173178a00873efe6f5881141324e26459e646f7b1b2fa6be874786121cfb3",
+    "src/molrl/string_curriculum_train.py": "1cebbc859b91c1e21179acc0f4312074f21dafe0cb922209d705fbd4786c8ee3"
+  },
+  "recovery": {
+    "run_id": "kras-unidock-full-v1",
+    "checkpoints": {
+      "A": {
+        "staged": {
+          "sha256": "d53a8ff8effa91c379ef9a9f1cb901c6664587c012a39ce45c3c4f5a9bfe7509",
+          "fingerprint": "43f2e3da96ba4c0f7d5399f049e094925ee90ea0973b423c883b0569de71ec95"
+        },
+        "diversity": {
+          "sha256": "f8802935011f21b8fc7f7e6eeb31c79852bd0b3c0830fa1a0604768102a68b81",
+          "fingerprint": "05c282399fe062c0ed51fa8195e005d4738b95a5fdfb9c5681a4c9d36cb19922"
+        }
+      },
+      "B": {
+        "staged": {
+          "sha256": "574e99f1f1d5f9dfeee64eaee75a27535f9a7715aefa347ba7d6acec08f8caf9",
+          "fingerprint": "f1270924d39aa2564ba913e0a9dec48c29997e225b9a41008fcb52c28c8a080a"
+        },
+        "diversity": {
+          "sha256": "1201cd10073e89a70495e9f6fb4a4c512a54173d37accd5c375a58e715c738aa",
+          "fingerprint": "c3e775a7bf41a09ec18e463af8ff544cce151404b2ca44f2e7d4ef1f1dd7bf23"
+        }
+      }
+    },
+    "training_gpu": "A10",
+    "evaluation_gpu": "A100-40GB",
+    "evaluation_timeout_seconds": 5400
+  }
+}

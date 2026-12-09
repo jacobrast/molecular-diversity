@@ -1,0 +1,12 @@
+run_name: fixture_baseline
+run_purpose: pipeline_fixture_validation_not_model_evaluation
+tasks_path: tasks_eval.yaml
+expected_split: held_out_evaluation
+attempt_budget: 20
+base_seed: 7032026
+empty_scaffold_policy: exclude
+output_dir: ../results/fixture_baseline
+generation:
+  backend: fixture
+  fixture_path: ../fixtures/eval_outputs.json
+

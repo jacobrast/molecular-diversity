@@ -1,0 +1,25 @@
+{
+  "__default__": [
+    "CC(=O)Oc1ccccc1C(=O)O",
+    "O=C(O)c1ccccc1OC(C)=O",
+    "CC(C)Cc1ccc(cc1)[C@@H](C)C(=O)O",
+    "CC(=O)NC1=CC=C(C=C1)O",
+    "Cn1c(=O)c2c(ncn2C)n(C)c1=O",
+    "COc1ccc2cc(ccc2c1)[C@@H](C)C(=O)O",
+    "NC(=O)c1ccccc1",
+    "NC(=O)c1ccncc1",
+    "C1(CC",
+    "not_a_smiles",
+    "CCO",
+    "CCOC(=O)C",
+    "Cc1ccccc1",
+    "CCc1ccccc1",
+    "Oc1ccccc1",
+    "Nc1ccccc1",
+    "O=C(O)c1ccccc1O",
+    "O=C(O)c1ccccc1",
+    "SMILES: CCN(CC)C(=O)c1ccc(C)cc1",
+    "Here is a molecule: CC(=O)Oc1ccccc1C(=O)O"
+  ]
+}
+

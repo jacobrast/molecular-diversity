@@ -1,0 +1,62 @@
+{
+  "status": "complete",
+  "requests": 1024,
+  "astra_usage": {
+    "input_tokens": 16925004,
+    "cached_input_tokens": 14175488,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 63321,
+    "reasoning_output_tokens": 3658
+  },
+  "astra_transport_errors": 0,
+  "screened_complexes": 67,
+  "models": {
+    "qwen": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 462,
+      "rollouts_with_fast_hit": 15,
+      "distinct_fast_hit_molecules": 101,
+      "distinct_fast_hit_scaffolds": 52,
+      "nominated_rollouts": 15,
+      "distinct_screened": 29,
+      "boltz_hit_rollouts": 0,
+      "distinct_boltz_hits": 0,
+      "best_binder": 0.4873536229133606,
+      "median_binder": 0.2547231614589691,
+      "invalid_and_unscored": {
+        "invalid SMILES": 449,
+        "outside size or flexibility limits": 76,
+        "truncated generation": 32,
+        "ligand prep: ETKDG embedding failed": 5
+      }
+    },
+    "astra": {
+      "proposals": 1024,
+      "rollouts": 16,
+      "scored_proposals": 990,
+      "rollouts_with_fast_hit": 16,
+      "distinct_fast_hit_molecules": 658,
+      "distinct_fast_hit_scaffolds": 264,
+      "nominated_rollouts": 16,
+      "distinct_screened": 32,
+      "boltz_hit_rollouts": 0,
+      "distinct_boltz_hits": 0,
+      "best_binder": 0.2673093378543854,
+      "median_binder": 0.12192672491073608,
+      "invalid_and_unscored": {
+        "invalid SMILES": 22,
+        "ligand prep: ETKDG embedding failed": 6,
+        "outside size or flexibility limits": 6
+      }
+    }
+  },
+  "controls": {
+    "mrtx1133": 0.9323022365570068,
+    "chembl5418176": 0.883132815361023,
+    "chembl5418527": 0.21479032933712006,
+    "chembl5424715": 0.28612834215164185,
+    "chembl5430198": 0.8036346435546875,
+    "chembl5431156": 0.18970441818237305
+  }
+}

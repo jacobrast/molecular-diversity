@@ -1,0 +1,501 @@
+{
+  "run_name": "compact-transfer-20261118-v1",
+  "created_at_utc": "2026-11-18T11:48:06.214479+00:00",
+  "deadline_utc": "2026-11-18T12:28:06.214479+00:00",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "initialization_seed": 8041100,
+  "expected_initial_hash": "6fb6c1dd7bd43823a5ffe4af4fbde96e38f17497268963afe27a63fdc048110e",
+  "training_seeds": {
+    "A": 8091100,
+    "B": 8091300
+  },
+  "evaluation_seed": 80970000,
+  "settings": {
+    "episodes_per_update": 8,
+    "attempts_per_episode": 20,
+    "epochs": 2,
+    "microbatch": 2,
+    "learning_rate": 0.0001,
+    "rank": 8,
+    "alpha": 16,
+    "clip": 0.2,
+    "grad_clip": 1.0,
+    "entropy_coefficient": 0.0,
+    "reference_kl_coefficient": 0.0,
+    "weight_decay": 0.0,
+    "max_new_tokens": 64,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "precision": "FP16",
+    "gradient_scaler_initial_scale": 1024.0,
+    "fp16_reduced_precision_reduction": false
+  },
+  "tasks": [
+    {
+      "id": "dev_mw_logp",
+      "split": "development",
+      "description": "Moderate-size, neutral-to-lipophilic molecules.",
+      "constraints": [
+        {
+          "property": "molecular_weight",
+          "minimum": 100.0,
+          "maximum": 300.0
+        },
+        {
+          "property": "logp",
+          "minimum": -0.5,
+          "maximum": 3.0
+        }
+      ]
+    },
+    {
+      "id": "dev_tpsa_hbd",
+      "split": "development",
+      "description": "Moderate polarity with a small hydrogen-bond donor count.",
+      "constraints": [
+        {
+          "property": "tpsa",
+          "minimum": 20.0,
+          "maximum": 80.0
+        },
+        {
+          "property": "hbd",
+          "minimum": 0.0,
+          "maximum": 2.0
+        }
+      ]
+    },
+    {
+      "id": "dev_hba_rotatable",
+      "split": "development",
+      "description": "Limited flexibility with at least one hydrogen-bond acceptor.",
+      "constraints": [
+        {
+          "property": "hba",
+          "minimum": 1.0,
+          "maximum": 5.0
+        },
+        {
+          "property": "rotatable_bonds",
+          "minimum": 0.0,
+          "maximum": 4.0
+        }
+      ]
+    },
+    {
+      "id": "eval_mw_tpsa",
+      "split": "held_out_evaluation",
+      "description": "Moderate molecular size and polar surface area.",
+      "constraints": [
+        {
+          "property": "molecular_weight",
+          "minimum": 120.0,
+          "maximum": 350.0
+        },
+        {
+          "property": "tpsa",
+          "minimum": 20.0,
+          "maximum": 100.0
+        }
+      ]
+    },
+    {
+      "id": "eval_logp_hba",
+      "split": "held_out_evaluation",
+      "description": "Moderate lipophilicity with hydrogen-bond acceptors.",
+      "constraints": [
+        {
+          "property": "logp",
+          "minimum": 0.0,
+          "maximum": 3.5
+        },
+        {
+          "property": "hba",
+          "minimum": 1.0,
+          "maximum": 6.0
+        }
+      ]
+    },
+    {
+      "id": "eval_hbd_rotatable",
+      "split": "held_out_evaluation",
+      "description": "At least one donor with limited conformational flexibility.",
+      "constraints": [
+        {
+          "property": "hbd",
+          "minimum": 1.0,
+          "maximum": 3.0
+        },
+        {
+          "property": "rotatable_bonds",
+          "minimum": 0.0,
+          "maximum": 6.0
+        }
+      ]
+    }
+  ],
+  "prompt_variant": "compact",
+  "baseline_evaluations": [
+    {
+      "name": "pretrained__dev_mw_logp",
+      "stage": "qual_dev_mw_logp"
+    },
+    {
+      "name": "pretrained__dev_tpsa_hbd",
+      "stage": "qual_dev_tpsa_hbd"
+    },
+    {
+      "name": "pretrained__dev_hba_rotatable",
+      "stage": "qual_dev_hba_rotatable"
+    },
+    {
+      "name": "pretrained__eval_mw_tpsa",
+      "stage": "qual_eval_mw_tpsa"
+    },
+    {
+      "name": "pretrained__eval_logp_hba",
+      "stage": "qual_eval_logp_hba"
+    },
+    {
+      "name": "pretrained__eval_hbd_rotatable",
+      "stage": "qual_eval_hbd_rotatable"
+    }
+  ],
+  "phases": [
+    {
+      "name": "smiles8",
+      "stage": "qualified",
+      "reset": true,
+      "updates": 0,
+      "checkpoints": [],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "smiles8__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "smiles8__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "smiles8__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "smiles8__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "smiles8__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "smiles8__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      },
+      "adapter_paths": {
+        "A": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+        "B": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08"
+      },
+      "adapter_hashes": {
+        "A": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+        "B": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e"
+      },
+      "expected_fingerprints": {
+        "A": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4",
+        "B": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4"
+      }
+    },
+    {
+      "name": "old_direct22",
+      "stage": "qualified",
+      "reset": true,
+      "updates": 0,
+      "checkpoints": [],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "old_direct22__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "old_direct22__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "old_direct22__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "old_direct22__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "old_direct22__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "old_direct22__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      },
+      "adapter_paths": {
+        "A": "/ppo-checkpoints/canonical-curriculum-20261117-v2-continued/seed-A/adapters/qualifying_direct/update-22",
+        "B": "/ppo-checkpoints/canonical-curriculum-20261117-v2-continued/seed-B/adapters/qualifying_direct/update-22"
+      },
+      "adapter_hashes": {
+        "A": "4f846251c6e17fb89652a6eae5c00370f91238624b5f008a6d8df7cb6aefbedd",
+        "B": "1c0e1eed2db77ad3dbc288a9577b85c073cff8e3b2cd9a7706f32cf2b199e6ee"
+      },
+      "expected_fingerprints": {
+        "A": "7aadb69e87d57ad349a11053235006f80ef6fb70623c153103866acb7b85e5b7",
+        "B": "47f85531f1ee725d9d7a8f909da0f046d2b4d6dc7efb96f81a0d6895a6001873"
+      }
+    },
+    {
+      "name": "new_staged18",
+      "stage": "qualified",
+      "reset": true,
+      "updates": 0,
+      "checkpoints": [],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "new_staged18__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "new_staged18__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "new_staged18__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "new_staged18__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "new_staged18__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "new_staged18__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      },
+      "adapter_paths": {
+        "A": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-A/adapters/staged/update-18",
+        "B": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-B/adapters/staged/update-18"
+      },
+      "adapter_hashes": {
+        "A": "6d12ab35f5cdde61f5efdbe9f3b79e53b0defa6fb43f355451d4fd5df49e3b64",
+        "B": "c03e7722efbdabc586ed6850b853a161275f82dc3e0472eb674aa58dc12ccc2a"
+      },
+      "expected_fingerprints": {
+        "A": "ab1d02986d2a29f0bf5ef7e7448c595381578e5add502c83c5998083b83cc6ea",
+        "B": "1cc91ddcfa3138c5b8b9a5cbcdc17854f2cf0520f9f045da0e183d482dc07ec9"
+      }
+    },
+    {
+      "name": "new_direct18",
+      "stage": "qualified",
+      "reset": true,
+      "updates": 0,
+      "checkpoints": [],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "new_direct18__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "new_direct18__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "new_direct18__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "new_direct18__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "new_direct18__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "new_direct18__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      },
+      "adapter_paths": {
+        "A": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-A/adapters/direct/update-18",
+        "B": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-B/adapters/direct/update-18"
+      },
+      "adapter_hashes": {
+        "A": "0decff16dfc140cd793308da6b651bdb5712f18cf84f128d02c43a87d8056dd1",
+        "B": "f72cd0f6114256d4242f9dc26de057b336fb10fa9db770883bce5f504ba43b42"
+      },
+      "expected_fingerprints": {
+        "A": "62bfb3021f189b8edb952c3ccde7cefa706fa8cf94d4b8a5336218a4438bde3c",
+        "B": "74336d2d7a23eeacd297eb870d343616e63629fd8e0e3b7bd00a87ab63df9b9b"
+      }
+    },
+    {
+      "name": "task_only18",
+      "stage": "qualified",
+      "reset": true,
+      "updates": 0,
+      "checkpoints": [],
+      "evaluation_plan": {
+        "0": [
+          {
+            "name": "task_only18__dev_mw_logp",
+            "stage": "qual_dev_mw_logp"
+          },
+          {
+            "name": "task_only18__dev_tpsa_hbd",
+            "stage": "qual_dev_tpsa_hbd"
+          },
+          {
+            "name": "task_only18__dev_hba_rotatable",
+            "stage": "qual_dev_hba_rotatable"
+          },
+          {
+            "name": "task_only18__eval_mw_tpsa",
+            "stage": "qual_eval_mw_tpsa"
+          },
+          {
+            "name": "task_only18__eval_logp_hba",
+            "stage": "qual_eval_logp_hba"
+          },
+          {
+            "name": "task_only18__eval_hbd_rotatable",
+            "stage": "qual_eval_hbd_rotatable"
+          }
+        ]
+      },
+      "adapter_paths": {
+        "A": "/ppo-checkpoints/compact-task-only-20261118-v1/seed-A/adapters/task_only/update-18",
+        "B": "/ppo-checkpoints/compact-task-only-20261118-v1/seed-B/adapters/task_only/update-18"
+      },
+      "adapter_hashes": {
+        "A": "2dcc8625eb4d255c687e8af5fdaa40a43b72580b574abd0883b92c83429555b9",
+        "B": "9ada80daa9d66ccff55a0f6f2de165aae14cadcf68685c3fe196069dfade1cdf"
+      },
+      "expected_fingerprints": {
+        "A": "65f1934fe5274c46e10b9e68501eb9431a420f994d5b9f92bfb1b6a83d2048fb",
+        "B": "6a1e0b01479fd76f6ca0509238951837b110f9fe556a6fe102f06ac61cacd6a5"
+      }
+    }
+  ],
+  "attempt_budget": {
+    "training": 0,
+    "evaluation_per_seed": 2880,
+    "evaluation_both_seeds": 5760
+  },
+  "source_training_protocol_sha256": {
+    "old_fixed": "508dc9b0c5113ad2925225f976ff718fb6b151461765ec68ded3d456ac338ed9",
+    "new_matched": "92188f6174a5075e4dd4687b49957b8c96f2fb140aadaa506d964f88b325a00d",
+    "task_only": "95e4e2e66cf16126cdc7b2f727c9f4b16f1d93b2d140a000c89a831b730954b4"
+  },
+  "training_budget_per_policy": {
+    "pretrained": 0,
+    "smiles8": 640,
+    "old_direct22": 1760,
+    "new_staged18": 3520,
+    "new_direct18": 3520,
+    "task_only18": 3520
+  },
+  "comparison": "Same compact assessment prompt, original tasks, full scored20-attempt histories, decoding and fresh assessment seeds. No gradient updates. Earlier direct22 transfers from a different training prompt. Training budgets differ across studies; new_staged18,new_direct18 and task_only18 have matched training budgets.",
+  "selection": "All fixed final endpoints are included; no held-out checkpoint selection. Dev/heldout tasks reported separately. Two downstream seeds share one upstream SMILES adapter. Baseline/source use common configured sampler seeds across workers; not eight independently initialized draws.",
+  "source_adapters": {
+    "A": {
+      "old_direct22": {
+        "remote": "/ppo-checkpoints/canonical-curriculum-20261117-v2-continued/seed-A/adapters/qualifying_direct/update-22",
+        "sha256": "4f846251c6e17fb89652a6eae5c00370f91238624b5f008a6d8df7cb6aefbedd",
+        "fingerprint": "7aadb69e87d57ad349a11053235006f80ef6fb70623c153103866acb7b85e5b7"
+      },
+      "new_staged18": {
+        "remote": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-A/adapters/staged/update-18",
+        "sha256": "6d12ab35f5cdde61f5efdbe9f3b79e53b0defa6fb43f355451d4fd5df49e3b64",
+        "fingerprint": "ab1d02986d2a29f0bf5ef7e7448c595381578e5add502c83c5998083b83cc6ea"
+      },
+      "new_direct18": {
+        "remote": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-A/adapters/direct/update-18",
+        "sha256": "0decff16dfc140cd793308da6b651bdb5712f18cf84f128d02c43a87d8056dd1",
+        "fingerprint": "62bfb3021f189b8edb952c3ccde7cefa706fa8cf94d4b8a5336218a4438bde3c"
+      },
+      "task_only18": {
+        "remote": "/ppo-checkpoints/compact-task-only-20261118-v1/seed-A/adapters/task_only/update-18",
+        "sha256": "2dcc8625eb4d255c687e8af5fdaa40a43b72580b574abd0883b92c83429555b9",
+        "fingerprint": "65f1934fe5274c46e10b9e68501eb9431a420f994d5b9f92bfb1b6a83d2048fb"
+      },
+      "smiles8": {
+        "remote": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+        "sha256": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+        "fingerprint": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4"
+      }
+    },
+    "B": {
+      "old_direct22": {
+        "remote": "/ppo-checkpoints/canonical-curriculum-20261117-v2-continued/seed-B/adapters/qualifying_direct/update-22",
+        "sha256": "1c0e1eed2db77ad3dbc288a9577b85c073cff8e3b2cd9a7706f32cf2b199e6ee",
+        "fingerprint": "47f85531f1ee725d9d7a8f909da0f046d2b4d6dc7efb96f81a0d6895a6001873"
+      },
+      "new_staged18": {
+        "remote": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-B/adapters/staged/update-18",
+        "sha256": "c03e7722efbdabc586ed6850b853a161275f82dc3e0472eb674aa58dc12ccc2a",
+        "fingerprint": "1cc91ddcfa3138c5b8b9a5cbcdc17854f2cf0520f9f045da0e183d482dc07ec9"
+      },
+      "new_direct18": {
+        "remote": "/ppo-checkpoints/task-aware-curriculum-20261118-v1/seed-B/adapters/direct/update-18",
+        "sha256": "f72cd0f6114256d4242f9dc26de057b336fb10fa9db770883bce5f504ba43b42",
+        "fingerprint": "74336d2d7a23eeacd297eb870d343616e63629fd8e0e3b7bd00a87ab63df9b9b"
+      },
+      "task_only18": {
+        "remote": "/ppo-checkpoints/compact-task-only-20261118-v1/seed-B/adapters/task_only/update-18",
+        "sha256": "9ada80daa9d66ccff55a0f6f2de165aae14cadcf68685c3fe196069dfade1cdf",
+        "fingerprint": "6a1e0b01479fd76f6ca0509238951837b110f9fe556a6fe102f06ac61cacd6a5"
+      },
+      "smiles8": {
+        "remote": "/ppo-checkpoints/sequential-string-curriculum-20261117-v2/adapters/direct_smiles/update-08",
+        "sha256": "2b75aeb29da42c05c20d09aced207c9b25ea5e855dd402c4a0d24e8a63955e5e",
+        "fingerprint": "c7a04018eb3cdb238fe5f6e6c826584b0dedb35106f135152551ee6e7c26fab4"
+      }
+    }
+  },
+  "compute": {
+    "max_this_thread_a10_workers": 2,
+    "hard_timeout_seconds": 2400
+  },
+  "source_sha256": {
+    "modal_compact_transfer.py": "548036fb836deff5963fc113aa186082c38dcf04ccb2dc5b5bc1261e7e2c5a1b",
+    "analyze_compact_transfer.py": "97de627ee640ccd82a96707e1e2d3eb3ed3757942be5802b5fd0376b4c373158",
+    "src/molrl/modal_resource_guard.py": "25ea52d5de4acce8a464798957be734be0d452f43a0003db25f0e885cdbb615b",
+    "src/molrl/task_aware_curriculum.py": "d2be9d36044efaa263567d4d22e57c752902897cec7eda344a6b389dbc8cc511",
+    "src/molrl/task_aware_analysis.py": "96a51fb7c7ffcbc9bf6f5928db9542f9dcda8aba60f8401802c2567037bf4feb",
+    "src/molrl/prompt_diagnostic.py": "41687c680096d414b3c159311ae6a893f6563898580d1a1e3faf2c5dc721beb5",
+    "src/molrl/canonical_curriculum.py": "5d35222e7d29de7cf3783c097a029ead96098969c99732e0bcf4462e16dec32e",
+    "src/molrl/canonical_curriculum_analysis.py": "fd5686597406730ca766d3ef56ebb55340825a2bc305085cc9f86654d0263d30",
+    "src/molrl/string_curriculum_train.py": "01ba9f27613c540fc34175915cc93e3e6768b5845fdb0dafa91c8131b35137fb",
+    "src/molrl/string_curriculum.py": "1f6173178a00873efe6f5881141324e26459e646f7b1b2fa6be874786121cfb3",
+    "src/molrl/chem.py": "d27cc9a5849f600f44a6e3f51174624f226e662581c6e803563df4698931ae6f",
+    "src/molrl/tasks.py": "fad9ad2e04b95a294d4bcfdeed3b6853b549c8335128079c4dcb3aaa50fffaa5"
+  },
+  "task_files_sha256": {
+    "configs/tasks_train.yaml": "eac6ae53f185476bdd44c179e166d61119e9479f92e14646c57f238c1198b141",
+    "configs/tasks_eval.yaml": "8a52661034ec28d84e1127357aad3d09b530b74a3e3715edca910d2a2fe85ca0"
+  }
+}

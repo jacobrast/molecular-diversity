@@ -1,0 +1,155 @@
+{
+  "status": "prepared; approval pending",
+  "model_arms": {
+    "qwen": {
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "adapter": {
+        "fingerprint": "05c282399fe062c0ed51fa8195e005d4738b95a5fdfb9c5681a4c9d36cb19922",
+        "sha256": "f8802935011f21b8fc7f7e6eeb31c79852bd0b3c0830fa1a0604768102a68b81"
+      },
+      "inference": "same non-thinking saved rollout policy",
+      "settings": {
+        "updates": 8,
+        "training_episodes_per_update": 8,
+        "evaluation_episodes_per_task": 8,
+        "queries": 16,
+        "completion_cap": 96,
+        "horizon": 4,
+        "generation_batch": 16,
+        "gradient_microbatch": 4,
+        "learning_rate": 5e-05,
+        "diversity_weight": 0.25,
+        "diversity_proximity": 0.3,
+        "family_similarity": 0.55
+      },
+      "adapter_path": "/ppo-checkpoints/kras_full_curriculum/kras-unidock-a100-recovery-v1/seed-A/diversity/adapter",
+      "evaluation_seed": 23112026
+    },
+    "astra": {
+      "model": "gpt-6.2-astra",
+      "backend": "authenticated Codex CLI",
+      "reasoning_effort": "low",
+      "model_snapshot": "hosted; record the requested ID and CLI receipt",
+      "speed": "standard",
+      "request_cap": 1024,
+      "attempt_timeout_seconds": 100,
+      "cli_version": "codex-cli 0.169.0-alpha.11.1"
+    }
+  },
+  "prompt": "You are proposing small molecules for a computational docking benchmark on the human KRAS G12D switch-II pocket (PDB 7RPZ). Propose one valid, connected, neutral organic molecule, 250\u2013600 Da with at most 10 rotatable bonds. The goal is a lower Vina docking score and chemically distinct ways to fit the pocket. Use feedback to improve your proposals. Do not repeat earlier molecules or submit the reference MRTX1133. Return exactly one complete isomeric SMILES line, without explanation.\nEarlier proposals within this rollout (SMILES | feedback, lower score is better):\n",
+  "rollouts_per_model": 16,
+  "proposals_per_rollout": 64,
+  "feedback": "Identical prompt and full chronological Uni-Dock feedback. Tools disabled for generation.",
+  "fast_verifier": "Frozen 7RPZ Uni-Dock 1.2.0 Fast protocol, Vina seed 703",
+  "boltz_selection": {
+    "fast_cutoff_inclusive": -9.0,
+    "limit_per_rollout": 2,
+    "rank_by": [
+      "fast_score",
+      "canonical_isomeric_smiles",
+      "first_proposal_step"
+    ],
+    "diversity_rule": "At most one molecule per Murcko scaffold in a rollout. Acyclic molecules share one category.",
+    "global_duplicate_policy": "Predict once per canonical isomeric SMILES, attribute the result to each nominating rollout.",
+    "empty_slots": "Keep all 16 rollouts in the primary denominator."
+  },
+  "boltz_settings": {
+    "name": "Boltz-2",
+    "package": "2.2.1",
+    "args": [
+      "--model",
+      "boltz2",
+      "--accelerator",
+      "gpu",
+      "--devices",
+      "1",
+      "--seed",
+      "703",
+      "--recycling_steps",
+      "10",
+      "--diffusion_samples",
+      "5",
+      "--diffusion_samples_affinity",
+      "5",
+      "--max_parallel_samples",
+      "5",
+      "--no_kernels",
+      "--num_workers",
+      "0",
+      "--preprocessing-threads",
+      "2"
+    ],
+    "primary_field": "affinity_probability_binary",
+    "secondary_field": "affinity_pred_value"
+  },
+  "boltz_template_sha256": "2fc50635fec150559ec7ab76b9c9775d97ee6ae8e298c4b711b3bd8d81c408e6",
+  "controls": {
+    "mrtx1133": {
+      "name": "MRTX1133",
+      "role": "crystallographic ligand and known inhibitor"
+    },
+    "chembl5418176": {
+      "name": "CHEMBL5418176",
+      "role": "measured inhibitor",
+      "assay": "CHEMBL5374156",
+      "ic50_nm": 12.8,
+      "relation": "=",
+      "mw": 592.0940000000002
+    },
+    "chembl5418527": {
+      "name": "CHEMBL5418527",
+      "role": "measured inhibitor",
+      "assay": "CHEMBL5374156",
+      "ic50_nm": 3.5,
+      "relation": "=",
+      "mw": 580.0300000000005
+    },
+    "chembl5424715": {
+      "name": "CHEMBL5424715",
+      "role": "measured inhibitor",
+      "assay": "CHEMBL5374156",
+      "ic50_nm": 76.9,
+      "relation": "=",
+      "mw": 568.0190000000006
+    },
+    "chembl5430198": {
+      "name": "CHEMBL5430198",
+      "role": "measured inhibitor",
+      "assay": "CHEMBL5374156",
+      "ic50_nm": 1.3,
+      "relation": "=",
+      "mw": 596.107
+    },
+    "chembl5431156": {
+      "name": "CHEMBL5431156",
+      "role": "measured inhibitor",
+      "assay": "CHEMBL5374156",
+      "ic50_nm": 5.32,
+      "relation": "=",
+      "mw": 482.9470000000003
+    }
+  },
+  "primary_endpoint": {
+    "metric": "rollouts with a nominated Boltz-2 binder score at or above 0.5",
+    "denominator_per_arm": 16
+  },
+  "secondary_endpoints": [
+    "best and median nominee score",
+    "distinct qualifying molecules and scaffolds",
+    "Uni-Dock hit rate",
+    "invalid or repeated proposals"
+  ],
+  "max_boltz_complexes": 70,
+  "dry_run_on_previous_traces_for_workload_only": {
+    "qwen": 31,
+    "historical_sol": 31,
+    "unique_molecules": 62
+  },
+  "resource_guards_seconds": {
+    "qwen": 1250,
+    "astra_phase": 2640,
+    "boltz_phase": 1740
+  },
+  "modal_budget_usd": 6
+}

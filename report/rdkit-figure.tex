@@ -1,0 +1,23 @@
+\begin{tikzpicture}
+\begin{axis}[
+  width=.95\linewidth,height=5.3cm,
+  xmin=0,xmax=20.4,ymin=0,ymax=14.25,
+  xtick={0,5,10,15,20},ytick={0,3,6,9,12},
+  xlabel={Proposal budget used},ylabel={Mean distinct qualifiers},
+  tick label style={font=\small},label style={font=\small},
+  ymajorgrids,major grid style={gray!24},
+  axis line style={gray!65},tick style={gray!65},
+  legend columns=2,legend cell align=left,
+  legend style={at={(.04,.96)},anchor=north west,draw=none,font=\small,fill=white},
+  every axis plot/.append style={thick,mark size=1.4pt,mark repeat=5},
+]
+\addplot[gray!85!black,mark=triangle*] table[x=attempt,y=pretrained,col sep=comma]{data/rdkit-coverage-by-attempt.csv};
+\addlegendentry{Pretrained}
+\addplot[FigurePurple,dashdotted,mark=square*] table[x=attempt,y=task,col sep=comma]{data/rdkit-coverage-by-attempt.csv};
+\addlegendentry{Task-only}
+\addplot[FigureOlive,dashed,mark=diamond*] table[x=attempt,y=direct,col sep=comma]{data/rdkit-coverage-by-attempt.csv};
+\addlegendentry{Direct novelty}
+\addplot[FigureBlue,mark=*] table[x=attempt,y=staged,col sep=comma]{data/rdkit-coverage-by-attempt.csv};
+\addlegendentry{Staged novelty}
+\end{axis}
+\end{tikzpicture}

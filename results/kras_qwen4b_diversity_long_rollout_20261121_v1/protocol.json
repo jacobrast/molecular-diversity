@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "rollouts": 16,
+    "depth": 64,
+    "prefixes": [
+      1,
+      8,
+      16,
+      32,
+      64
+    ],
+    "generation_batch": 8,
+    "seed": 107032026,
+    "max_new_tokens": 96,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "top_k": 0,
+    "receptor": "7RPZ chain A, protein atoms only, same setup as verifier timing",
+    "pdb_sha256": "6dae3273f94ab03890b77a28c5440416da6df9065eae8e69cb19b35a17333dff",
+    "box_A": [
+      20,
+      20,
+      20
+    ],
+    "docking_center_A": [
+      1.052,
+      6.44,
+      -24.162
+    ],
+    "docking": "Uni-Dock 1.2.0 Fast, Vina, seed 703, five poses, top score",
+    "eligibility": "one neutral organic molecule, 250\u2013600 Da, at most 10 rotatable bonds, excluding the MRTX1133 connectivity",
+    "score_gates": [
+      -9.0,
+      -10.0,
+      -11.0
+    ],
+    "score_gates_mean": "Prespecified docking cutoffs for a baseline difficulty curve; computational endpoint",
+    "identity": "canonical isomeric SMILES; repeats consume proposal budget; identical score cached",
+    "feedback": "complete compact chronological score history within each independent rollout",
+    "adapter": {
+      "path": "/ppo-checkpoints/qwen4b_needle_diversity_20261120_v1/diversity/seed-A/adapter",
+      "sha256": "83ea29e1415810119dcbb16a1b9d1360ffee6d1c66ef9e76527de3830938c234",
+      "fingerprint": "572d792e174fab43ea5a4d476a6159d819b9f87bec5dfe135c4f0be278871903",
+      "label": "RDKit needle diversity, seed A, before binary-hit RL"
+    }
+  },
+  "prompt": "You are proposing small molecules for a computational docking benchmark on the human KRAS G12D switch-II pocket (PDB 7RPZ). Propose one valid, connected, neutral organic molecule, 250\u2013600 Da with at most 10 rotatable bonds. The goal is a lower Vina docking score and chemically distinct ways to fit the pocket. Use feedback to improve your proposals. Do not repeat earlier molecules or submit the reference MRTX1133. Return exactly one complete isomeric SMILES line, without explanation.\nEarlier proposals within this rollout (SMILES | feedback, lower score is better):\n",
+  "modal_app_id": "ap-9Bh56qxJtrDbayA6y1TwAr"
+}

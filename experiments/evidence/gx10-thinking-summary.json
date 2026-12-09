@@ -1,0 +1,28 @@
+{
+  "status": "complete",
+  "model": "Qwen/Qwen3-4B-Thinking-2507",
+  "revision": "768f209d9ea81521153ed38c47d515654e938aea",
+  "updates": 65,
+  "thinking_token_cap": 512,
+  "evaluation": [
+    {
+      "policy": "answer-only PPO 9",
+      "format": "original",
+      "development": 15.375,
+      "historical_held_out": 13.708333333333334
+    },
+    {
+      "policy": "trace-validity PPO 21",
+      "format": "token-400 marker",
+      "development": 17.125,
+      "historical_held_out": 14.208333333333334
+    },
+    {
+      "policy": "validity then diversity PPO 21",
+      "format": "original",
+      "development": 15.875,
+      "historical_held_out": 14.083333333333334
+    }
+  ],
+  "wall_seconds": 184018.805409736
+}
